@@ -1,0 +1,14 @@
+{
+  "name": "shop-oms",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "install:all": "npm --prefix services/inventory-service ci && npm --prefix services/order-service ci && npm --prefix services/api-gateway ci && npm ci",
+    "typecheck": "npm --prefix services/inventory-service run typecheck && npm --prefix services/order-service run typecheck && npm --prefix services/api-gateway run typecheck",
+    "test:unit": "npm --prefix services/inventory-service test && npm --prefix services/order-service test",
+    "test:e2e": "tsx --test tests/e2e.test.ts",
+    "test": "npm run test:unit && npm run test:e2e",
+    "seed": "node scripts/seed.mjs"
+  },
+  "devDependencies": { "tsx": "^4.19.0", "typescript": "^5.6.0" }
+}

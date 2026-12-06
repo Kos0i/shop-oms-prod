@@ -1,0 +1,27 @@
+digraph G { rankdir=LR; splines=true; nodesep=0.25; ranksep=0.7; bgcolor=white;
+ node [fontname="DejaVu Sans" fontsize=11]; edge [fontname="DejaVu Sans" fontsize=9];
+ subgraph cluster_sys { label="Система управления инвентарем и заказами"; fontname="DejaVu Sans" fontsize=12; style=rounded; color="#555555";
+  node [shape=ellipse style=filled fillcolor="#eef3ff" color="#2557d6"];
+  uc1 [label="Управление каталогом\nтоваров"];
+  uc2 [label="Корректировка\nостатков"];
+  uc3 [label="Просмотр товаров\nс низким остатком"];
+  uc4 [label="Оформление заказа"];
+  uc5 [label="Резервирование товара\nна складе"];
+  uc6 [label="Изменение статуса\nзаказа"];
+  uc7 [label="Отмена заказа"];
+  uc8 [label="Возврат товара\nна склад"];
+  uc9 [label="Просмотр заказов"];
+ }
+ node [shape=box style="rounded,filled" fillcolor="#fff6e0" color="#b7791f"];
+ a1 [label="«актор»\nМенеджер склада"];
+ a2 [label="«актор»\nМенеджер заказов"];
+ a3 [label="«актор»\nВнешняя витрина\n(интернет-магазин)"];
+ edge [arrowhead=none];
+ a1 -> uc1; a1 -> uc2; a1 -> uc3;
+ a2 -> uc9; a2 -> uc6; a2 -> uc7; a2 -> uc4;
+ a3 -> uc4;
+ edge [arrowhead=open style=dashed];
+ uc4 -> uc5 [label="«include»"];
+ uc7 -> uc8 [label="«include»"];
+ uc8 -> uc7 [style=invis];
+}

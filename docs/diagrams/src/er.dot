@@ -1,0 +1,44 @@
+digraph G { rankdir=TB; nodesep=1.2; ranksep=0.9; bgcolor=white; splines=true; newrank=true;
+ node [fontname="DejaVu Sans" fontsize=10 shape=plaintext]; edge [fontname="DejaVu Sans" fontsize=10];
+ subgraph cluster_inv { label="БД сервиса склада (inventory)"; fontname="DejaVu Sans" fontsize=11; style="rounded,dashed"; color="#1e8449";
+ product [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ffffff">
+  <TR><TD BGCOLOR="#1e8449" ALIGN="CENTER"><FONT COLOR="white"><B>Product</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><B>PK</B> _id : string (UUID)</TD></TR>
+  <TR><TD ALIGN="LEFT">sku : string (unique)</TD></TR>
+  <TR><TD ALIGN="LEFT">name : string</TD></TR>
+  <TR><TD ALIGN="LEFT">description : string</TD></TR>
+  <TR><TD ALIGN="LEFT">price : number</TD></TR>
+  <TR><TD ALIGN="LEFT">stock : int</TD></TR>
+  <TR><TD ALIGN="LEFT">reorderLevel : int</TD></TR>
+  <TR><TD ALIGN="LEFT">createdAt, updatedAt : ISO date</TD></TR></TABLE>>];
+ reservation [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ffffff">
+  <TR><TD BGCOLOR="#1e8449" ALIGN="CENTER"><FONT COLOR="white"><B>Reservation</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><B>PK</B> _id : string (UUID)</TD></TR>
+  <TR><TD ALIGN="LEFT"><B>UQ</B> orderId : string</TD></TR>
+  <TR><TD ALIGN="LEFT">status : ACTIVE | RELEASED</TD></TR>
+  <TR><TD ALIGN="LEFT">createdAt : ISO date</TD></TR>
+  <TR><TD ALIGN="LEFT" BGCOLOR="#eafaf1">items[] : {productId, quantity}</TD></TR></TABLE>>]; }
+ subgraph cluster_ord { label="БД сервиса заказов (orders)"; fontname="DejaVu Sans" fontsize=11; style="rounded,dashed"; color="#8e44ad";
+ item [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ffffff">
+  <TR><TD BGCOLOR="#b9a3c6" ALIGN="CENTER"><B>OrderItem</B> (встроенный)</TD></TR>
+  <TR><TD ALIGN="LEFT"><B>FK</B> productId : string</TD></TR>
+  <TR><TD ALIGN="LEFT">sku, name : string (снимок)</TD></TR>
+  <TR><TD ALIGN="LEFT">unitPrice : number (снимок)</TD></TR>
+  <TR><TD ALIGN="LEFT">quantity : int</TD></TR>
+  <TR><TD ALIGN="LEFT">lineTotal : number</TD></TR></TABLE>>];
+ order [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ffffff">
+  <TR><TD BGCOLOR="#8e44ad" ALIGN="CENTER"><FONT COLOR="white"><B>Order</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><B>PK</B> _id : string (UUID)</TD></TR>
+  <TR><TD ALIGN="LEFT">status : enum OrderStatus</TD></TR>
+  <TR><TD ALIGN="LEFT">total : number</TD></TR>
+  <TR><TD ALIGN="LEFT">rejectionReason : string?</TD></TR>
+  <TR><TD ALIGN="LEFT">createdAt, updatedAt : ISO date</TD></TR>
+  <TR><TD ALIGN="LEFT" BGCOLOR="#f5eef8">customer : {name, email}</TD></TR>
+  <TR><TD ALIGN="LEFT" BGCOLOR="#f5eef8">items[] : OrderItem</TD></TR></TABLE>>]; }
+ {rank=same; product; item}
+ {rank=same; reservation; order}
+ product -> reservation [dir=both arrowtail=tee arrowhead=crow label=" 1 — 0..*\n items[].productId"];
+ item -> order [dir=both arrowtail=crow arrowhead=tee label=" 1..* — 1\n (встроенный документ)"];
+ item -> product [style=dashed arrowhead=vee constraint=false label="productId\n(между сервисами)"];
+ order -> reservation [style=dashed arrowhead=vee constraint=false label="orderId\n(между сервисами)"];
+}

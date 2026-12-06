@@ -1,0 +1,11 @@
+digraph G { rankdir=TB; nodesep=0.9; ranksep=0.55; bgcolor=white;
+ node [fontname="DejaVu Sans" fontsize=11 shape=box style="rounded,filled" fillcolor="#eef3ff" color="#2557d6"]; edge [fontname="DejaVu Sans" fontsize=9];
+ start [shape=circle width=0.2 label="" style=filled fillcolor=black];
+ PENDING; CONFIRMED; PAID; SHIPPED; DELIVERED [fillcolor="#eafaf1" color="#1e8449"];
+ CANCELLED [fillcolor="#fdecea" color="#c0392b"]; REJECTED [fillcolor="#fdecea" color="#c0392b"];
+ start -> PENDING [label="создание заказа"];
+ PENDING -> CONFIRMED [label="резерв выполнен"];
+ PENDING -> REJECTED [label="нет товара /\nсклад недоступен"];
+ CONFIRMED -> PAID [label="оплата"]; PAID -> SHIPPED [label="отгрузка"]; SHIPPED -> DELIVERED [label="доставка"];
+ CONFIRMED -> CANCELLED [label="отмена\n(release)"]; PAID -> CANCELLED [label="отмена\n(release)"];
+}

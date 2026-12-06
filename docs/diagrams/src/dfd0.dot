@@ -1,0 +1,10 @@
+digraph G { rankdir=TB; nodesep=0.9; ranksep=1.6; bgcolor=white;
+ node [fontname="DejaVu Sans" fontsize=11]; edge [fontname="DejaVu Sans" fontsize=9];
+ e1 [shape=box label="Менеджер склада" style=filled fillcolor="#fff6e0"];
+ e2 [shape=box label="Менеджер заказов" style=filled fillcolor="#fff6e0"];
+ e3 [shape=box label="Внешняя витрина" style=filled fillcolor="#fff6e0"];
+ p0 [shape=circle width=2.2 fixedsize=true label="0\nСистема управления\nинвентарем и\nзаказами" style=filled fillcolor="#eef3ff" color="#2557d6"];
+ e1 -> p0 [label="данные о товарах,\nкорректировки остатков"]; p0 -> e1 [label="каталог, остатки,\nнизкие остатки"];
+ e3 -> p0 [label="заказ покупателя"]; p0 -> e3 [label="статус заказа"];
+ e2 -> p0 [label="смена статуса,\nотмена"]; p0 -> e2 [label="список заказов"];
+}

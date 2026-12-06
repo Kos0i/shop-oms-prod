@@ -1,0 +1,34 @@
+digraph G { rankdir=TB; compound=true; nodesep=0.5; ranksep=0.7; bgcolor=white; newrank=true;
+ node [fontname="DejaVu Sans" fontsize=11 shape=box style="filled" fillcolor="#ffffff" color="#444444"]; edge [fontname="DejaVu Sans" fontsize=9];
+ subgraph cluster_client { label="Клиентский уровень"; fontname="DejaVu Sans" fontsize=11; style=rounded; color="#999999"; 
+   ui [label="«component»\nВеб-интерфейс\n(HTML/JS, View)" fillcolor="#fff6e0"];
+   shop [label="«external»\nВнешняя витрина\nи сторонние клиенты" fillcolor="#eeeeee"];
+ }
+ subgraph cluster_gw { label="API Gateway (Node.js / TypeScript)"; fontname="DejaVu Sans" fontsize=11; style=rounded; color="#2557d6"; 
+   gql [label="«component»\nGraphQL-эндпоинт\n/graphql (Yoga)" fillcolor="#eef3ff"];
+   mw  [label="«component»\nСквозные функции:\nlogging, request-id,\nrate limiting" fillcolor="#eef3ff"];
+   res [label="«component»\nResolvers\n(агрегация данных)" fillcolor="#eef3ff"];
+   cl  [label="«component»\nREST-клиенты\nк сервисам" fillcolor="#eef3ff"];
+ }
+ subgraph cluster_inv { label="Inventory Service"; fontname="DejaVu Sans" fontsize=11; style=rounded; color="#1e8449";
+   ic [label="Controller\n(Express routes, zod)" fillcolor="#eafaf1"];
+   is [label="Service\n(Model: правила склада)" fillcolor="#eafaf1"];
+   ir [label="Repository\n(Mongo / in-memory)" fillcolor="#eafaf1"];
+ }
+ subgraph cluster_ord { label="Order Service"; fontname="DejaVu Sans" fontsize=11; style=rounded; color="#8e44ad";
+   oc [label="Controller\n(Express routes, zod)" fillcolor="#f5eef8"];
+   os [label="Service\n(Model: заказы, сага)" fillcolor="#f5eef8"];
+   ocl [label="InventoryClient\n(HTTP, timeout)" fillcolor="#f5eef8"];
+   or [label="Repository\n(Mongo / in-memory)" fillcolor="#f5eef8"];
+ }
+ db1 [label="«database»\nMongoDB: inventory\n(products, reservations)" shape=cylinder fillcolor="#fdebd0"];
+ db2 [label="«database»\nMongoDB: orders\n(orders)" shape=cylinder fillcolor="#fdebd0"];
+ future [label="Планируется:\nAuth (JWT), брокер\nсообщений, Prometheus" style="dashed,rounded" shape=box color="#999999" fontcolor="#777777"];
+ ui -> mw [label="GraphQL / HTTPS"]; shop -> mw [label="GraphQL / HTTPS"];
+ mw -> gql [arrowhead=none]; gql -> res; res -> cl;
+ cl -> ic [label="REST / JSON"]; cl -> oc [label="REST / JSON"];
+ ic -> is; is -> ir; ir -> db1 [label="MongoDB driver"];
+ oc -> os; os -> or; or -> db2 [label="MongoDB driver"];
+ os -> ocl; ocl -> ic [label="REST: резерв /\nвозврат остатка" constraint=false color="#c0392b" fontcolor="#c0392b"];
+ gql -> future [style=invis];
+}

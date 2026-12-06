@@ -1,0 +1,20 @@
+digraph G { rankdir=TB; compound=true; nodesep=0.35; ranksep=0.65; bgcolor=white;
+ node [fontname="DejaVu Sans" fontsize=10 shape=box style=filled fillcolor="#ffffff" color="#444444"]; edge [fontname="DejaVu Sans" fontsize=9];
+ user [label="Пользователь\n(браузер / клиент API)" fillcolor="#fff6e0"];
+ subgraph cluster_k8s { label="Kubernetes-кластер"; fontname="DejaVu Sans" fontsize=12; style=rounded; color="#2557d6";
+  ing [label="Ingress (NGINX)\nshop.local" fillcolor="#eef3ff"];
+  subgraph cluster_ns { label="namespace: shop"; fontname="DejaVu Sans" fontsize=11; style="rounded,dashed"; color="#777777";
+   subgraph cluster_gw { label="Deployment api-gateway (HPA 2–5)"; style=rounded; color="#2557d6"; gw1 [label="Pod\napi-gateway"]; gw2 [label="Pod\napi-gateway"]; }
+   svc_gw [label="Service\napi-gateway:4000" shape=ellipse fillcolor="#eef3ff"];
+   subgraph cluster_inv { label="Deployment inventory-service (HPA 2–5)"; style=rounded; color="#1e8449"; i1 [label="Pod\ninventory"]; i2 [label="Pod\ninventory"]; }
+   svc_inv [label="Service\ninventory-service:3001" shape=ellipse fillcolor="#eafaf1"];
+   subgraph cluster_ord { label="Deployment order-service (HPA 2–5)"; style=rounded; color="#8e44ad"; o1 [label="Pod\norder"]; o2 [label="Pod\norder"]; }
+   svc_ord [label="Service\norder-service:3002" shape=ellipse fillcolor="#f5eef8"];
+   subgraph cluster_db { label="StatefulSet mongo"; style=rounded; color="#b7791f"; m [label="Pod mongo:7" shape=cylinder fillcolor="#fdebd0"]; pvc [label="PVC 2 Gi" shape=folder fillcolor="#fdebd0"]; }
+  }
+ }
+ user -> ing [label="HTTPS"]; ing -> svc_gw; svc_gw -> gw1; svc_gw -> gw2;
+ gw1 -> svc_inv; gw1 -> svc_ord; gw2 -> svc_inv [style=dashed]; gw2 -> svc_ord [style=dashed]; svc_inv -> i1; svc_inv -> i2; svc_ord -> o1; svc_ord -> o2;
+ o1 -> svc_inv [label="REST" color="#c0392b" fontcolor="#c0392b" constraint=false];
+ i1 -> m [label="mongodb://mongo:27017"]; o1 -> m; m -> pvc;
+}

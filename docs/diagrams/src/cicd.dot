@@ -1,0 +1,11 @@
+digraph G { rankdir=TB; nodesep=0.3; ranksep=0.4; bgcolor=white;
+ node [fontname="DejaVu Sans" fontsize=13 shape=box style="rounded,filled" fillcolor="#eef3ff" color="#2557d6"]; edge [fontname="DejaVu Sans" fontsize=11];
+ dev [label="Разработчик\n(IntelliJ IDEA)" fillcolor="#fff6e0" color="#b7791f"];
+ git [label="Git-репозиторий\n(ветки, pull request)" fillcolor="#fff6e0" color="#b7791f"];
+ subgraph cluster_j { label="Jenkins Pipeline (Jenkinsfile)"; fontname="DejaVu Sans" fontsize=13; style=rounded; color="#2557d6";
+  s1 [label="Install\nnpm ci"]; s2 [label="Typecheck\ntsc --noEmit"]; s3 [label="Test\nunit + e2e"]; s4 [label="Build images\ndocker build"]; s5 [label="Push\n(ветка main)"]; s6 [label="Deploy\nkubectl apply\nrollout status"];
+  s1 -> s2 -> s3 -> s4 -> s5 -> s6; }
+ reg [label="Docker Registry" shape=cylinder fillcolor="#fdebd0" color="#b7791f"];
+ k8s [label="Kubernetes\nnamespace shop" fillcolor="#eafaf1" color="#1e8449"];
+ dev -> git [label="git push"]; git -> s1 [label="webhook"]; s5 -> reg; s6 -> k8s; reg -> k8s [style=dashed label="pull image"];
+}

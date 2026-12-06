@@ -1,0 +1,43 @@
+# Локальный запуск всего стека: docker compose up --build
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  inventory-service:
+    build: ./services/inventory-service
+    environment:
+      PORT: "3001"
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB: inventory
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  order-service:
+    build: ./services/order-service
+    environment:
+      PORT: "3002"
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB: orders
+      INVENTORY_URL: http://inventory-service:3001
+    depends_on:
+      mongo: { condition: service_healthy }
+      inventory-service: { condition: service_started }
+
+  api-gateway:
+    build: ./services/api-gateway
+    ports: ["4000:4000"]
+    environment:
+      PORT: "4000"
+      INVENTORY_URL: http://inventory-service:3001
+      ORDERS_URL: http://order-service:3002
+      RATE_LIMIT: "300"
+    depends_on: [inventory-service, order-service]
+
+volumes:
+  mongo-data:

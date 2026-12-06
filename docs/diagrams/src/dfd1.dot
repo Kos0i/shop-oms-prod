@@ -1,0 +1,19 @@
+digraph G { rankdir=TB; nodesep=0.5; ranksep=1.1; bgcolor=white; 
+ node [fontname="DejaVu Sans" fontsize=12]; edge [fontname="DejaVu Sans" fontsize=11];
+ e1 [shape=box label="Менеджер склада" style=filled fillcolor="#fff6e0"];
+ e2 [shape=box label="Менеджер заказов /\nВнешняя витрина" style=filled fillcolor="#fff6e0"];
+ p1 [shape=circle width=1.7 fixedsize=true label="1.0\nУправление\nкаталогом\nи остатками" style=filled fillcolor="#eef3ff" color="#2557d6"];
+ p2 [shape=circle width=1.7 fixedsize=true label="2.0\nОформление и\nобработка\nзаказов" style=filled fillcolor="#eef3ff" color="#2557d6"];
+ p3 [shape=circle width=1.7 fixedsize=true label="3.0\nРезерв и\nвозврат\nтовара" style=filled fillcolor="#eef3ff" color="#2557d6"];
+ node [shape=plaintext];
+ d1 [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" SIDES="TB" STYLE="rounded"><TR><TD BORDER="1" SIDES="TB" BGCOLOR="#fdebd0">D1 Товары</TD></TR></TABLE>>];
+ d2 [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD BORDER="1" SIDES="TB" BGCOLOR="#fdebd0">D2 Резервы</TD></TR></TABLE>>];
+ d3 [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD BORDER="1" SIDES="TB" BGCOLOR="#fdebd0">D3 Заказы</TD></TR></TABLE>>];
+ e1 -> p1 [label="товары,\nкорректировки"]; p1 -> e1 [label="остатки"];
+ p1 -> d1 [dir=both label="чтение/запись"];
+ e2 -> p2 [label="заказ,\nсмена статуса"]; p2 -> e2 [label="статус,\nпричина отказа"];
+ p2 -> d3 [dir=both label="чтение/запись"];
+ p2 -> d1 [label="цены, названия" style=dashed constraint=false];
+ p2 -> p3 [label="запрос резерва /\nвозврата"]; p3 -> p2 [label="результат"];
+ p3 -> d1 [label="изменение\nостатка"]; p3 -> d2 [dir=both label="чтение/запись"];
+}

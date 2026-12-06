@@ -1,0 +1,17 @@
+digraph G { rankdir=TB; nodesep=0.3; ranksep=0.8; bgcolor=white;
+ node [fontname="DejaVu Sans Mono" fontsize=9 shape=plaintext]; edge [fontname="DejaVu Sans" fontsize=9 color="#555555"];
+ query [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#2557d6"><FONT COLOR="white"><B>type Query</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT">products(search, lowStockOnly)</TD></TR><TR><TD ALIGN="LEFT">product(id)</TD></TR><TR><TD ALIGN="LEFT">orders(status)</TD></TR><TR><TD ALIGN="LEFT" PORT="o">order(id)</TD></TR></TABLE>>];
+ mut [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#c0392b"><FONT COLOR="white"><B>type Mutation</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT">createProduct(input)</TD></TR><TR><TD ALIGN="LEFT">updateProduct(id, input)</TD></TR><TR><TD ALIGN="LEFT">adjustStock(productId, delta)</TD></TR><TR><TD ALIGN="LEFT">createOrder(customer, items)</TD></TR><TR><TD ALIGN="LEFT">updateOrderStatus(id, status)</TD></TR></TABLE>>];
+ product [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#1e8449"><FONT COLOR="white"><B>type Product</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT">id: ID!</TD></TR><TR><TD ALIGN="LEFT">sku, name, description</TD></TR><TR><TD ALIGN="LEFT">price: Float!</TD></TR><TR><TD ALIGN="LEFT">stock, reorderLevel: Int!</TD></TR><TR><TD ALIGN="LEFT">lowStock: Boolean!</TD></TR></TABLE>>];
+ order [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#8e44ad"><FONT COLOR="white"><B>type Order</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT">id: ID!</TD></TR><TR><TD ALIGN="LEFT" PORT="c">customer: Customer!</TD></TR><TR><TD ALIGN="LEFT" PORT="i">items: [OrderItem!]!</TD></TR><TR><TD ALIGN="LEFT">total: Float!</TD></TR><TR><TD ALIGN="LEFT" PORT="s">status: OrderStatus!</TD></TR><TR><TD ALIGN="LEFT">rejectionReason: String</TD></TR></TABLE>>];
+ item [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#8e44ad"><FONT COLOR="white"><B>type OrderItem</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT">productId: ID!</TD></TR><TR><TD ALIGN="LEFT">name, sku: String!</TD></TR><TR><TD ALIGN="LEFT">unitPrice, lineTotal: Float!</TD></TR><TR><TD ALIGN="LEFT">quantity: Int!</TD></TR><TR><TD ALIGN="LEFT" PORT="p">product: Product</TD></TR></TABLE>>];
+ cust [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#8e44ad"><FONT COLOR="white"><B>type Customer</B></FONT></TD></TR><TR><TD ALIGN="LEFT">name, email: String!</TD></TR></TABLE>>];
+ st [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#b7791f"><FONT COLOR="white"><B>enum OrderStatus</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PENDING CONFIRMED PAID</TD></TR><TR><TD ALIGN="LEFT">SHIPPED DELIVERED</TD></TR><TR><TD ALIGN="LEFT">CANCELLED REJECTED</TD></TR></TABLE>>];
+ query -> product [label="[Product!]!"]; query:o -> order [label="Order"]; mut -> product [label="Product!"]; mut -> order [label="Order!"];
+ order:i -> item; order:c -> cust; order:s -> st; item:p -> product [label="резолвер → Inventory"];
+}
